@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Orden de deudas</title>
+<meta name="claude:search" content="Calculadora web de estrategia de pago de deudas en Chile. Eliges el tipo de obligación (tarjeta de crédito, tienda, crédito de consumo, crédito estudiantil, automotriz, dividendo o deuda con un particular), ingresas saldo y cuotas fijas o pago mínimo con tasa de interés, y la app arma el orden de pago con avalancha o bola de nieve, un cronograma mensual, los intereses totales, una comparación contra pagos mínimos, un simulador de abono adicional y un resumen para copiar. Incluye datos de contexto de la CMF y el Banco Central. Diseño colorido en tonos violeta y lima.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1EFFA;--card:#FFFFFF;--ink:#1A1238;--mut:#625B82;--line:#E0DBF3;--debt:#E5384F;--free:#0E9F6E;--acc:#6D3DF2;--accT:#FFFFFF;--soft:#ECE8FB;--lime:#C6F432;color-scheme:light;
+box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110B26;--card:#1C1438;--ink:#F0ECFF;--mut:#A9A0CC;--line:#322856;--debt:#FF6B7F;--free:#C6F432;--acc:#9D7CFF;--accT:#110B26;--soft:#281E4C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#110B26;--card:#1C1438;--ink:#F0ECFF;--mut:#A9A0CC;--line:#322856;--debt:#FF6B7F;--free:#C6F432;--acc:#9D7CFF;--accT:#110B26;--soft:#281E4C;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+header{background:linear-gradient(135deg,#2A1670 0%,#6D3DF2 60%,#B15CFF 100%);color:#fff;padding:calc(34px + env(safe-area-inset-top,0px)) 16px 64px;position:relative;overflow:hidden}
+header::before,header::after{content:"";position:absolute;border-radius:50%;background:var(--lime);opacity:.9}
+header::before{width:130px;height:130px;right:-30px;top:-30px}
+header::after{width:56px;height:56px;right:90px;bottom:26px;background:#FF5C8A}
+.wrap{max-width:720px;margin:0 auto;position:relative;z-index:1}
+h1,h2,.big{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(2.4rem,11vw,3.6rem);line-height:.98;margin:0 0 10px;font-weight:800}
+h1 span{color:var(--lime)}
+.lead{margin:0;max-width:34ch;opacity:.92;font-size:1.05rem}
+main{max-width:720px;margin:-36px auto 0;padding:0 16px 56px;position:relative;z-index:2}
+h2{font-size:1.25rem;margin:0 0 14px;font-weight:800}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 8px 24px rgba(60,30,140,.10)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:.85rem;font-weight:700;color:var(--mut);margin-bottom:5px}
+input[type=text],input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px}
+input:focus{border-color:var(--acc);outline:0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:700 1rem Figtree,sans-serif;border:0;border-radius:12px;padding:13px 18px;cursor:pointer;background:var(--acc);color:var(--accT)}
+button.ghost{background:var(--soft);color:var(--ink)}
+button.x{background:none;color:var(--mut);padding:6px 10px;font-size:1.3rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.types button{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 4px;font-size:.74rem;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px}
+.types button span{font-size:1.5rem}
+.types button[aria-pressed=true]{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--card))}
+ul{list-style:none;margin:0;padding:0}
+.debt{padding:12px 0;border-top:1px solid var(--line)}
+.debt:first-child{border-top:0}
+.top{display:flex;align-items:center;gap:10px}
+.ico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;background:color-mix(in srgb,var(--tc) 18%,var(--card))}
+.n{flex:1;min-width:0}
+.n b{display:block;overflow-wrap:anywhere}
+.n small{color:var(--mut)}
+.amt{font-weight:800;color:var(--debt);white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tc);border-radius:3px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.seg button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;padding:12px}
+.seg button small{display:block;font-weight:400;color:var(--mut);margin-top:2px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.85}
+.hero{background:linear-gradient(135deg,#1E1250,#4B2BC4);color:#fff;border:0}
+.hero h2{color:#fff}
+.big{font-size:clamp(3.6rem,20vw,6rem);font-weight:800;line-height:.95;color:var(--lime)}
+.big span{font-size:1.3rem;font-weight:700;color:#fff;margin-left:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:1rem;overflow-wrap:anywhere}
+.stat small{opacity:.8;font-size:.78rem}
+.hero .note{color:#fff;opacity:.9}
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.plan li:first-child{border-top:0}
+.pos{flex:none;width:32px;height:32px;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;font-weight:800}
+.plan .t{flex:1;min-width:0}
+.plan small{color:var(--mut);display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cbox{border-radius:14px;padding:12px;background:var(--soft)}
+.cbox.win{background:color-mix(in srgb,var(--free) 18%,var(--card));border:2px solid var(--free)}
+.cbox b{display:block;font-size:1.4rem;font-family:"Bricolage Grotesque",Figtree,sans-serif}
+.cbox small{color:var(--mut)}
+.msg{padding:14px;border-radius:14px;background:var(--soft);margin:0 0 16px}
+.err{border-left:5px solid var(--debt)}
+.chart{width:100%;height:auto;display:block}
+.note{color:var(--mut);font-size:.85rem;margin:10px 0 0}
+.empty{color:var(--mut);margin:0}
+.copy{background:var(--lime);color:#1A1238;margin-top:14px}
+summary{cursor:pointer;font-weight:700;color:var(--acc);padding:6px 0}
+.tw{overflow:auto;max-height:380px;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--soft)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fact{background:var(--soft);border-radius:14px;padding:12px}
+.fact b{display:block;font:800 1.6rem "Bricolage Grotesque",Figtree,sans-serif;color:var(--acc)}
+.fact small{color:var(--mut)}
+a{color:var(--acc);font-weight:600}
+@media (max-width:440px){.types{grid-template-columns:repeat(4,1fr)}.grid,.seg,.cmp,.facts{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.hero{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Orden de <span>deudas</span></h1>
+  <p class="lead">Registra tus obligaciones financieras, indica tu capacidad de pago mensual y obtén una estrategia de amortización para extinguir tu deuda.</p>
+</div></header>
+<main>
+  <section aria-labelledby="h-add">
+    <h2 id="h-add">1. Tipo de obligación</h2>
+    <div class="types" id="types" role="group" aria-label="Tipo de deuda"></div>
+    <div class="grid">
+      <div class="full"><label for="nom">Acreedor o identificación (opcional)</label><input id="nom" type="text" autocomplete="off"></div>
+      <div><label for="sal">Saldo insoluto ($)</label><input id="sal" type="number" inputmode="numeric" min="0" placeholder="450000"></div>
+      <div><label for="cuo" id="cuoL">Pago mínimo mensual ($)</label><input id="cuo" type="number" inputmode="numeric" min="0" placeholder="30000"></div>
+      <div class="full"><label>Modalidad de pago</label><div class="seg" style="margin-top:0" id="modes" role="group" aria-label="Forma de pago"><button data-m="fija" aria-pressed="false">Cuotas fijas<small>Plan de cuotas iguales y consecutivas</small></button><button data-m="rev" aria-pressed="true">Pago mínimo<small>Crédito rotativo, con interés sobre saldo</small></button></div></div>
+      <div class="full" id="nBox"><label for="num">Cuotas pendientes</label><input id="num" type="number" inputmode="numeric" min="1" step="1" placeholder="12"><p class="note">La tasa de interés se calcula automáticamente a partir del saldo, el valor de la cuota y el plazo.</p></div>
+      <div class="full" id="tBox"><label for="tas">Tasa de interés mensual (%)</label><input id="tas" type="number" inputmode="decimal" min="0" step="0.01" placeholder="2.5"></div>
+    </div>
+    <p id="addErr" class="note" role="alert" style="color:var(--debt);font-weight:600"></p>
+    <div class="row"><button id="add">Agregar deuda</button><button id="cancel" class="ghost" style="display:none">Cancelar edición</button><button id="demo" class="ghost">Cargar caso de ejemplo</button></div>
+  </section>
+
+  <section aria-labelledby="h-list">
+    <h2 id="h-list">Tus obligaciones</h2>
+    <ul id="list"></ul>
+  </section>
+
+  <section aria-labelledby="h-plan">
+    <h2 id="h-plan">2. Estrategia de pago</h2>
+    <label for="bud">Capacidad de pago mensual total ($)</label>
+    <input id="bud" type="number" inputmode="numeric" min="0" placeholder="150000">
+    <p class="note">Debe cubrir la suma de los pagos mínimos. El excedente se destina a la deuda prioritaria.</p>
+    <div class="seg" role="group" aria-label="Método de pago">
+      <button id="m-ava" aria-pressed="true">⛰️ Avalancha<small>Prioriza la mayor tasa de interés. Minimiza el costo financiero total.</small></button>
+      <button id="m-bol" aria-pressed="false">⛄ Bola de nieve<small>Prioriza el menor saldo. Libera flujo de caja más rápido.</small></button>
+    </div>
+  </section>
+
+  <div id="out"></div>
+  <section aria-labelledby="h-ctx"><h2 id="h-ctx">Contexto: el endeudamiento en Chile</h2>
+    <p style="margin:0 0 14px">El sobreendeudamiento afecta la estabilidad económica de miles de hogares. Con frecuencia se origina en el uso de crédito rotativo (tarjetas y líneas de crédito), donde los intereses se acumulan sobre el saldo. Esta herramienta apoya la educación financiera: ordena las obligaciones y muestra el costo real de cada decisión de pago.</p>
+    <div class="facts">
+      <div class="fact"><b>6,1 millones</b><small>de personas deudoras en el Informe de Endeudamiento 2025 de la CMF (junio de 2025)</small></div>
+      <div class="fact"><b>$1.680.453</b><small>deuda mediana por deudor, en pesos de junio de 2025</small></div>
+      <div class="fact"><b>14,1%</b><small>de los deudores destina más del 50% de su ingreso mensual a pagar deudas</small></div>
+      <div class="fact"><b>30%</b><small>de la deuda bancaria de los hogares corresponde a hogares con alta carga financiera (junio de 2026), frente a 27% en diciembre de 2025</small></div>
+    </div>
+    <p class="note">El Banco Central atribuye el alza reciente a un mayor uso de créditos rotativos, como tarjetas y líneas de crédito. Se considera alta carga financiera destinar más del 25% del ingreso al pago de deudas (sin crédito hipotecario) o más del 50% (con crédito hipotecario).</p>
+    <p class="note">Fuentes: <a href="https://www.cmfchile.cl/cmf/prensa/Comunicados/102984:CMF-publica-la-12-version-del-Informe-Anual-de-Endeudamiento" target="_blank" rel="noopener">CMF, Informe de Endeudamiento 2025</a> y <a href="https://www.bcentral.cl/web/banco-central/areas/politica-financiera/informe-de-estabilidad-financiera" target="_blank" rel="noopener">Banco Central de Chile, Informe de Estabilidad Financiera</a>.</p>
+  </section>
+  <p class="note">Cálculo referencial con tasa de interés mensual constante. No constituye asesoría financiera. Verifica las condiciones con tu institución financiera.</p>
+</main>
+
+<script>
+(function(){
+var KEY="orden-deudas-v1";
+var T=[
+{k:"tc",e:"💳",n:"Tarjeta de crédito",p:"Ej: Visa Banco Estado",c:"#7C5CFF"},
+{k:"tienda",e:"🛍️",n:"Tienda comercial",p:"Ej: Tarjeta Falabella",c:"#FF5C8A"},
+{k:"consumo",e:"🏦",n:"Crédito de consumo",p:"Ej: Crédito Banco de Chile",c:"#0096E6"},
+{k:"cae",e:"🎓",n:"Crédito estudiantil",p:"Ej: CAE Banco Estado",c:"#F59F00"},
+{k:"auto",e:"🚗",n:"Crédito automotriz",p:"Ej: Crédito automotriz",c:"#12B886"},
+{k:"casa",e:"🏠",n:"Dividendo",p:"Ej: Dividendo departamento",c:"#4C6EF5"},
+{k:"persona",e:"🤝",n:"Deuda con particular",p:"Ej: Préstamo de un familiar",c:"#E64980"},
+{k:"otro",e:"📌",n:"Otra obligación",p:"Ej: Cuenta pendiente",c:"#868E96"}];
+var S={debts:[],budget:"",method:"avalancha",extra:20000},cur="tc",mode="rev",edId=null;
+var $=function(id){return document.getElementById(id)};
+try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&Array.isArray(p.debts))S=Object.assign(S,p)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return "$"+Math.round(n).toLocaleString("es-CL")}
+function pct(n){return String(Math.round(n*100)/100).replace(".",",")+"% mensual"}
+function ty(k){for(var i=0;i<T.length;i++)if(T[i].k===k)return T[i];return T[7]}
+function rate(P,c,n){if(c*n<=P*1.000001)return 0;var lo=0,hi=1,i,m;for(i=0;i<80;i++){m=(lo+hi)/2;if(c*(1-Math.pow(1+m,-n))/m>P)lo=m;else hi=m}return(lo+hi)/2}
+function renderMode(){var f=mode==="fija";$("modes").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-m")===mode)});$("nBox").style.display=f?"":"none";$("tBox").style.display=f?"none":"";$("cuoL").textContent=f?"Valor de cada cuota ($)":"Pago mínimo mensual ($)"}
+
+function sim(debts,budget,method){
+  var ds=debts.map(function(d){return{id:d.id,nom:d.nom,t:d.t,bal:d.saldo,cuota:d.cuota,r:d.tasa/100,saldo:d.saldo,tasa:d.tasa,done:null}});
+  var order=ds.slice().sort(method==="avalancha"?function(a,b){return b.tasa-a.tasa||a.saldo-b.saldo}:function(a,b){return a.saldo-b.saldo||b.tasa-a.tasa});
+  var sum=function(){return ds.reduce(function(t,d){return t+d.bal},0)};
+  var hist=[sum()],inter=0,m=0,sched=[];
+  while(ds.some(function(d){return d.bal>0.5})&&m<600){
+    m++;var avail=budget;ds.forEach(function(d){d.pm=0});
+    ds.forEach(function(d){if(d.bal>0){var i=d.bal*d.r;d.bal+=i;inter+=i}});
+    ds.forEach(function(d){if(d.bal>0){var p=Math.min(d.cuota,d.bal,avail);d.bal-=p;avail-=p;d.pm+=p}});
+    order.forEach(function(d){if(d.bal>0&&avail>0){var p=Math.min(d.bal,avail);d.bal-=p;avail-=p;d.pm+=p}});
+    ds.forEach(function(d){if(d.bal<=0.5&&d.done===null){d.done=m;d.bal=0}});
+    hist.push(sum());sched.push({m:m,p:ds.map(function(d){return d.pm}),b:sum()});
+  }
+  return{order:order,ds:ds,sched:sched,months:m,inter:inter,hist:hist,ok:ds.every(function(d){return d.done!==null})};
+}
+function when(m){var d=new Date();d.setMonth(d.getMonth()+m);return d.toLocaleDateString("es-CL",{month:"long",year:"numeric"})}
+function wshort(m){var d=new Date();d.setMonth(d.getMonth()+m);return d.toLocaleDateString("es-CL",{month:"short",year:"2-digit"})}
+function mtxt(m){var y=Math.floor(m/12),r=m%12,a=[];if(y)a.push(y+(y===1?" año":" años"));if(r)a.push(r+(r===1?" mes":" meses"));return a.join(" y ")}
+
+function chart(A){
+  var h=A.hist,W=600,H=200,P=10,n=h.length-1,mx=h[0]||1;
+  var X=function(i){return P+(W-2*P)*(n?i/n:0)},Y=function(v){return P+(H-2*P)*(1-v/mx)};
+  var line=h.map(function(v,i){return(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)}).join(" ");
+  var area=line+" L"+X(n).toFixed(1)+" "+(H-P)+" L"+P+" "+(H-P)+" Z";
+  var dots=A.order.map(function(d){return'<circle cx="'+X(d.done).toFixed(1)+'" cy="'+Y(h[d.done]).toFixed(1)+'" r="6" fill="'+ty(d.t).c+'" stroke="var(--card)" stroke-width="3"/>'}).join("");
+  return '<svg class="chart" viewBox="0 0 '+W+' '+(H+24)+'" role="img" aria-label="Gráfico de la evolución del saldo mensual, de '+money(h[0])+' a $0">'+
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6D3DF2" stop-opacity=".45"/><stop offset="1" stop-color="#6D3DF2" stop-opacity="0"/></linearGradient></defs>'+
+  '<path d="'+area+'" fill="url(#g)"/><path d="'+line+'" fill="none" stroke="#6D3DF2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'+dots+
+  '<text x="'+P+'" y="'+(H+18)+'" font-size="13" fill="var(--mut)">Hoy</text>'+
+  '<text x="'+(W-P)+'" y="'+(H+18)+'" font-size="13" text-anchor="end" fill="var(--mut)">Mes '+n+'</text></svg>';
+}
+
+function table(A){
+  var head='<tr><th>Mes</th>'+A.ds.map(function(d){return'<th>'+ty(d.t).e+' '+esc(d.nom)+'</th>'}).join("")+'<th>Total</th><th>Saldo</th></tr>';
+  var rows=A.sched.map(function(s){var tot=s.p.reduce(function(a,b){return a+b},0);return'<tr><td>'+s.m+' · '+wshort(s.m)+'</td>'+s.p.map(function(v){return'<td>'+(v>0?money(v):"–")+'</td>'}).join("")+'<td><b>'+money(tot)+'</b></td><td>'+money(s.b)+'</td></tr>'}).join("");
+  return'<div class="tw"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>';
+}
+function copyText(t,btn){
+  var ok=function(){btn.textContent="✓ Resumen copiado"};
+  var fb=function(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")?ok():(btn.textContent="No se pudo copiar")}catch(e){btn.textContent="No se pudo copiar"}document.body.removeChild(a)};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+}
+function setForm(){var e=edId!==null;$("add").textContent=e?"Guardar cambios":"Agregar deuda";$("cancel").style.display=e?"":"none"}
+function endEdit(){edId=null;["nom","sal","cuo","tas","num"].forEach(function(i){$(i).value=""});$("addErr").textContent="";setForm()}
+function startEdit(id){
+  var d=null;S.debts.forEach(function(x){if(String(x.id)===id)d=x});if(!d)return;
+  edId=d.id;cur=d.t||"otro";mode=d.n?"fija":"rev";
+  $("nom").value=d.nom;$("sal").value=d.saldo;$("cuo").value=d.cuota;$("num").value=d.n||"";$("tas").value=d.n?"":Math.round(d.tasa*100)/100;
+  renderTypes();renderMode();setForm();$("addErr").textContent="";
+  $("h-add").scrollIntoView({behavior:"smooth"});$("sal").focus();
+}
+function renderTypes(){
+  $("types").innerHTML=T.map(function(t){return'<button data-t="'+t.k+'" aria-pressed="'+(t.k===cur)+'" style="--tc:'+t.c+'"><span>'+t.e+'</span>'+t.n+'</button>'}).join("");
+  $("nom").placeholder=ty(cur).p;
+}
+
+function render(){
+  var L=$("list"),total=S.debts.reduce(function(t,d){return t+d.saldo},0);
+  if(!S.debts.length)L.innerHTML='<li class="empty">Aún no registras obligaciones. Selecciona un tipo o carga un caso de ejemplo.</li>';
+  else L.innerHTML=S.debts.map(function(d){var t=ty(d.t);return'<li class="debt" style="--tc:'+t.c+'"><div class="top"><div class="ico">'+t.e+'</div><div class="n"><b>'+esc(d.nom)+'</b><small>'+(d.n?d.n+(d.n===1?" cuota":" cuotas")+" de "+money(d.cuota)+" · tasa implícita "+pct(d.tasa):"Pago mínimo "+money(d.cuota)+" · "+pct(d.tasa))+'</small></div><span class="amt">'+money(d.saldo)+'</span><button class="x" data-edit="'+d.id+'" aria-label="Editar '+esc(d.nom)+'">✏️</button><button class="x" data-del="'+d.id+'" aria-label="Eliminar '+esc(d.nom)+'">×</button></div><div class="bar" title="'+Math.round(d.saldo/total*100)+'% de tu deuda"><i style="width:'+(d.saldo/total*100).toFixed(1)+'%"></i></div></li>'}).join("");
+  $("m-ava").setAttribute("aria-pressed",S.method==="avalancha");
+  $("m-bol").setAttribute("aria-pressed",S.method==="bola");
+  var o=$("out"),b=parseFloat(S.budget)||0;
+  if(!S.debts.length){o.innerHTML="";return}
+  var mins=S.debts.reduce(function(t,d){return t+d.cuota},0);
+  if(!b){o.innerHTML='<p class="msg">Ingresa tu capacidad de pago mensual para generar la estrategia.</p>';return}
+  if(b<mins){o.innerHTML='<p class="msg err">Con '+money(b)+' no se alcanzan a cubrir los pagos mínimos, que suman '+money(mins)+'. Aumenta la capacidad de pago o revisa las cuotas.</p>';return}
+  var A=sim(S.debts,b,S.method);
+  if(!A.ok){o.innerHTML='<p class="msg err">Con este monto la deuda no se amortiza en 50 años: los intereses absorben los pagos. Aumenta el pago mensual o renegocia la tasa.</p>';return}
+  var other=sim(S.debts,b,S.method==="avalancha"?"bola":"avalancha"),diff=other.ok?other.inter-A.inter:0;
+  var cmp=Math.abs(diff)<1000?"En este caso ambos métodos arrojan resultados casi equivalentes.":diff>0?"Este método reduce los intereses en "+money(diff)+" respecto de "+(S.method==="avalancha"?"bola de nieve":"avalancha")+".":"Atención: en este caso el otro método reduce los intereses en "+money(-diff)+".";
+  var h='<section class="hero" aria-live="polite"><h2>🎉 Deuda extinguida en</h2><div class="big">'+A.months+'<span>'+(A.months===1?"mes":"meses")+'</span></div>'+
+  '<p style="margin:10px 0 0">'+(A.months>12?mtxt(A.months)+" · ":"")+'Fecha estimada de término: <b>'+when(A.months)+'</b></p>'+
+  '<div class="stats"><div class="stat"><b>'+money(total)+'</b><small>Saldo actual</small></div><div class="stat"><b>'+money(A.inter)+'</b><small>Intereses totales</small></div><div class="stat"><b>'+money(total+A.inter)+'</b><small>Costo total</small></div></div>'+
+  '<p class="note">'+cmp+'</p><button id="cp" class="copy">📋 Copiar resumen</button></section>';
+  h+='<section><h2>Orden de pago</h2><ol class="plan">'+A.order.map(function(d,i){var t=ty(d.t);return'<li style="--tc:'+t.c+'"><span class="pos">'+(i+1)+'</span><div class="t"><b>'+t.e+' '+esc(d.nom)+'</b><small>'+money(d.saldo)+' · '+pct(d.tasa)+'</small></div><small style="text-align:right">Se extingue en<br><b style="color:var(--free)">mes '+d.done+'</b></small></li>'}).join("")+'</ol>'+
+  '<p class="note">Se cubre el pago mínimo de todas las obligaciones y el excedente se aplica a la número 1. Al extinguirse, ese flujo se traslada a la siguiente.</p></section>';
+  var M=sim(S.debts,mins,S.method),ex=parseFloat(S.extra)||0,X=ex>0?sim(S.debts,b+ex,S.method):null;
+  h+='<section><h2>Cronograma mensual</h2><p class="note" style="margin:0 0 10px">Monto a pagar cada mes a cada obligación, según la estrategia seleccionada.</p><details><summary>Ver tabla mes a mes ('+A.months+' meses)</summary>'+table(A)+'</details></section>';
+  h+='<section><h2>Estrategia vs. pagos mínimos</h2><div class="cmp"><div class="cbox"><small>Pagos mínimos</small><b>'+(M.ok?M.months+" meses":"No se extingue")+'</b><small>'+(M.ok?money(M.inter)+" en intereses":"los intereses absorben los pagos")+'</small></div><div class="cbox win"><small>Tu estrategia</small><b>'+A.months+' meses</b><small>'+money(A.inter)+' en intereses</small></div></div>'+
+  (M.ok&&M.inter>A.inter?'<p class="note">Con tu estrategia ahorras <b>'+money(M.inter-A.inter)+'</b> en intereses y reduces el plazo en '+(M.months-A.months)+' meses.</p>':'')+'</section>';
+  h+='<section><h2>Simulación de abono adicional</h2><label for="ex">Abono adicional mensual ($)</label><input id="ex" type="number" inputmode="numeric" min="0" value="'+(S.extra||"")+'">'+
+  (X&&X.ok?'<p class="msg" style="margin:12px 0 0">Con un abono adicional de <b>'+money(ex)+'</b> mensual, la deuda se extingue en <b>'+X.months+' meses</b> ('+(A.months-X.months)+' menos) y se ahorran <b>'+money(A.inter-X.inter)+'</b> en intereses.</p>':'')+'</section>';
+  h+='<section><h2>Evolución del saldo</h2>'+chart(A)+'<p class="note">Cada punto de color indica el mes en que se extingue una obligación.</p></section>';
+  o.innerHTML=h;
+  var sm=["RESUMEN DE ESTRATEGIA DE PAGO","Método: "+(S.method==="avalancha"?"Avalancha":"Bola de nieve"),"Saldo actual: "+money(total),"Capacidad de pago mensual: "+money(b),"Plazo estimado: "+A.months+" meses ("+when(A.months)+")","Intereses totales: "+money(A.inter),"Costo total: "+money(total+A.inter),"","Orden de pago:"].concat(A.order.map(function(d,i){return(i+1)+". "+d.nom+" - "+money(d.saldo)+" - se extingue en el mes "+d.done})).join("\n");
+  $("cp").addEventListener("click",function(){copyText(sm,this)});
+  $("ex").addEventListener("change",function(){S.extra=this.value;save();render()});
+}
+
+$("types").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b){cur=b.getAttribute("data-t");mode=(cur==="tc"||cur==="tienda")?"rev":"fija";renderTypes();renderMode()}});
+$("modes").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b){mode=b.getAttribute("data-m");renderMode()}});
+$("add").addEventListener("click",function(){
+  var nom=$("nom").value.trim(),sal=parseFloat($("sal").value),cuo=parseFloat($("cuo").value),tas=parseFloat($("tas").value),e=$("addErr");
+  if(!(sal>0)){e.textContent="Ingresa el saldo insoluto.";return}
+  if(!(cuo>0)){e.textContent=mode==="fija"?"Ingresa el valor de cada cuota.":"Ingresa el pago mínimo mensual.";return}
+  var n=null;
+  if(mode==="fija"){n=parseInt($("num").value,10);
+    if(!(n>=1)){e.textContent="Ingresa las cuotas pendientes.";return}
+    if(cuo*n<sal*0.999){e.textContent="Con "+n+" cuotas de "+money(cuo)+" suman "+money(cuo*n)+", monto inferior al saldo insoluto. Verifica los datos.";return}
+    tas=rate(sal,cuo,n)*100}
+  else if(isNaN(tas)||tas<0){e.textContent="Ingresa la tasa de interés mensual. Si no aplica, indica 0.";return}
+  e.textContent="";
+  var nd={id:edId!==null?edId:Date.now()+Math.floor(Math.random()*1000),t:cur,nom:nom||ty(cur).n,saldo:sal,cuota:cuo,tasa:tas,n:n};
+  if(edId!==null){S.debts=S.debts.map(function(x){return x.id===edId?nd:x})}else S.debts.push(nd);
+  endEdit();
+  save();render();$("sal").focus();
+});
+$("demo").addEventListener("click",function(){
+  S.debts=[{id:1,t:"tc",nom:"Visa Banco Estado",saldo:450000,cuota:30000,tasa:3},{id:2,t:"consumo",nom:"Crédito Banco de Chile",saldo:1200000,cuota:60000,tasa:1.9},{id:3,t:"tienda",nom:"Tarjeta Falabella",saldo:180000,cuota:20000,tasa:2.6},{id:4,t:"persona",nom:"Préstamo familiar",saldo:100000,cuota:10000,tasa:0}];
+  S.budget=220000;$("bud").value=220000;endEdit();save();render();
+});
+$("list").addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("button"):null;if(!b)return;
+  var id=b.getAttribute("data-del"),ed=b.getAttribute("data-edit");
+  if(id){S.debts=S.debts.filter(function(d){return String(d.id)!==id});if(String(edId)===id)endEdit();save();render()}
+  if(ed)startEdit(ed);
+});
+$("cancel").addEventListener("click",endEdit);
+$("bud").addEventListener("input",function(){S.budget=this.value;save();render()});
+$("m-ava").addEventListener("click",function(){S.method="avalancha";save();render()});
+$("m-bol").addEventListener("click",function(){S.method="bola";save();render()});
+$("bud").value=S.budget||"";
+renderTypes();renderMode();render();
+})();
+</script>
+</body>
+</html>
